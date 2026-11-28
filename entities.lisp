@@ -8,7 +8,7 @@
 
 ;; todo: move this to 3d-math
 (defun v-within-tolerance (a val &optional (tol +epsilon+))
-  (if (typep a 'vec2)
+  (if (typep a '3dm.d::vec2)
       (and (<= (abs (- (vx a) (vx val))) tol)
 	   (<= (abs (- (vy a) (vy val))) tol))
       (and (<= (abs (- (vx a) (vx val))) tol)
@@ -200,7 +200,7 @@
 (defgeneric copy (geometry))
 (defgeneric mirror (geometry mirror))
 
-(defmethod mirror ((self geometry-mixin) (point vec3))
+(3dm.def::defkindmethod mirror ((self geometry-mixin) (point :vec3))
   (let ((copy (copy self))
 	(xform (nmtranslate (nmscale (meye 4) (vec3 -1 -1 -1)) (v* 2.0 point))))
     (transform! copy xform)
@@ -329,7 +329,7 @@
   (setf (the axis) (v- (the axis)))
   (values))
 
-(defmethod transform! ((self axis1-placement) (xform mat4))
+(3dm.def::defkindmethod transform! ((self axis1-placement) (xform :mat4))
   (let ((origin (the origin location))
 	(axis (the axis)))
     (setf (the origin location) (safe-euclid (m* xform (vec4 (vx origin) (vy origin) (vz origin) 1.0d0))))
@@ -510,20 +510,20 @@
     copy))
 
 
-(defmethod translate! ((self axis2-placement-3d) (offset vec3))
+(3dm.def::defkindmethod translate! ((self axis2-placement-3d) (offset :vec3))
   (setf (the location) (v+ (the location) offset))
   (values))
 
-(defmethod rotate! ((self axis2-placement-3d) (axis vec3) (angle real))
+(3dm.def::defkindmethod rotate! ((self axis2-placement-3d) (axis :vec3) (angle real))
   (let* ((quat (qrotation axis angle))
 	 (matrix (matrix-from-quaternion quat)))
     (setf (the matrix) (m* matrix (the matrix)))
     (values)))
 
-(defmethod scale! ((self axis2-placement-3d) (scale vec3))
+(3dm.def::defkindmethod scale! ((self axis2-placement-3d) (scale :vec3))
   (scale! (the origin) scale))
 
-(defmethod transform! ((self axis2-placement-3d) (xform mat4))
+(3dm.def::defkindmethod transform! ((self axis2-placement-3d) (xform :mat4))
   (setf (the matrix) (m* xform (the matrix)))
   (values))  
 
@@ -672,19 +672,19 @@
   
   (:default-initargs :placement (make-instance 'axis2-placement-3d)))
 
-(defmethod transform! ((self relative-3d-coordinate-system-mixin) (xform mat4))
+(3dm.def::defkindmethod transform! ((self relative-3d-coordinate-system-mixin) (xform :mat4))
   (transform! (the placement) xform)
   (values))
 
-(defmethod translate! ((self relative-3d-coordinate-system-mixin) (offset vec3))
+(3dm.def::defkindmethod translate! ((self relative-3d-coordinate-system-mixin) (offset :vec3))
   (translate! (the placement) offset)
   (values))
 
-(defmethod rotate! ((self relative-3d-coordinate-system-mixin) (axis vec3) (angle real))
+(3dm.def::defkindmethod rotate! ((self relative-3d-coordinate-system-mixin) (axis :vec3) (angle real))
   (rotate! (the placement) axis angle)
   (values))
 
-(defmethod scale! ((self relative-3d-coordinate-system-mixin) (scale vec3))
+(3dm.def::defkindmethod scale! ((self relative-3d-coordinate-system-mixin) (scale :vec3))
   (scale! (the placement) scale)
   (values))
 
@@ -874,11 +874,11 @@
 ;;(defmethod transform ((coord vec2) (xform plane))
   ;;(safe-euclid (m* (send xform matrix) (vec4 (vx coord) (vy coord) 0 1))))
 
-(defmethod transform ((coord vec3) (xform plane))
+(3dm.def::defkindmethod transform ((coord :vec3) (xform plane))
   (let ((vec3 (safe-euclid (m* (send xform matrix) (vec4 (vx coord) (vy coord) (vz coord) 1)))))
     (vec2 (vx vec3) (vy vec3))))
 
-(defmethod untransform ((coord vec2) (xform plane))
+(3dm.def::defkindmethod untransform ((coord :vec2) (xform plane))
   (safe-euclid (m* (minv (send xform matrix)) (vec4 (vx coord) (vy coord) 0 1))))
 
 (defmethod print-object ((self plane) stream)
@@ -937,22 +937,22 @@
 	     :setter ((setf (the center) value)
 		      (values)))))
 
-(defmethod translate! ((self 3d-point-mixin) (offset vec3))
+(3dm.def::defkindmethod translate! ((self 3d-point-mixin) (offset :vec3))
   (setf (the location) (v+ (the location) offset))
   (values))
 
-(defmethod rotate! ((self 3d-point-mixin) (axis vec3) (angle real))
+(3dm.def::defkindmethod rotate! ((self 3d-point-mixin) (axis :vec3) (angle real))
   (let ((quat (qrotation axis angle)))
     (setf (the location) (rotate-vector (the location) quat))
     (values)))
 
-(defmethod scale! ((self 3d-point-mixin) (scale vec3))
+(3dm.def::defkindmethod scale! ((self 3d-point-mixin) (scale :vec3))
   (let* ((matrix (nmscale (meye 4) (vec4 (vx scale) (vy scale) (vz scale) 1.0d0)))
 	 (result (m* matrix (the location))))
     (setf (the location) (safe-euclid result))
     (values)))
 
-(defmethod transform! ((self 3d-point-mixin) (xform mat4))
+(3dm.def::defkindmethod transform! ((self 3d-point-mixin) (xform :mat4))
   (let ((location (the location)))
     (setf (the location) (safe-euclid (m* xform (vec4 (vx location) (vy location) (vz location) 1.0d0))))
     (values)))
@@ -1215,22 +1215,22 @@
   (declare (ignorable derivs))
   (v+ (the start) (v* parameter (the span))))
 
-(defmethod translate! ((self line) (offset vec3))
+(3dm.def::defkindmethod translate! ((self line) (offset :vec3))
   ;;(translate! (the tail) offset)
   ;;(translate! (the head) offset)
   (values))
 
-(defmethod rotate! ((self line) (axis vec3) (angle real))
+(3dm.def::defkindmethod rotate! ((self line) (axis :vec3) (angle real))
   ;;(rotate! (the tail) axis angle)
   ;;(rotate! (the head) axis angle)
   (values))
 
-(defmethod scale! ((self line) (scale vec3))
+(3dm.def::defkindmethod scale! ((self line) (scale :vec3))
   ;;(scale! (the tail) factor)
   ;;(scale! (the head) factor)
   (values))
 
-(defmethod transform! ((self line) (xform mat4))
+(3dm.def::defkindmethod transform! ((self line) (xform :mat4))
   ;;(transform! (the tail) xform)
   ;;(transform! (the head) xform)
   (values))
@@ -1345,7 +1345,7 @@
   (declare (ignorable derivs))
   (v+ (the start) (v* parameter (the span))))
    
-(defmethod translate! ((self 2d-line) (offset vec2))
+(3dm.def::defkindmethod translate! ((self 2d-line) (offset :vec2))
   (setf (the start) (v+ (the start) offset)
 	(the end)   (v+ (the end)   offset))
   (values))
@@ -1365,14 +1365,14 @@
     (2d-line :start (m* mat (the start))
 	     :end (m* mat (the end)))))
 
-(defmethod scale! ((self 2d-line) (scale vec2))
+(3dm.def::defkindmethod scale! ((self 2d-line) (scale :vec2))
   (let ((mat (mat2 (vx scale) 0.0d0
 		   0.0d0 (vy scale))))
     (setf (the start) (m* mat (the start))
 	  (the end)   (m* mat (the end))))
   (values))
 
-(defmethod transform! ((self 2d-line) (xform mat2))
+(3dm.def::defkindmethod transform! ((self 2d-line) (xform :mat2))
   (setf (the start) (m* xform (the start))
 	(the end)   (m* xform (the end)))
   (values))
@@ -3284,11 +3284,11 @@ choose center, radius, start-angle, end-angle, orientation." initargs))
   (let* ((n (the degree)))
     (declare (type fixnum n))
     (let* ((B (bernstein n parameter))
-	   (C (3dm.d::%vec3 0.0d0 0.0d0 0.0d0))
+	   (C (vec3 0.0d0 0.0d0 0.0d0))
 	   (P (the homogeneous-control-points)))
       (loop for k from 0 to n
 	    do (setq C (v+ (cl:the vec3 C) (v* (cl:the double-float (aref B k)) (cl:the vec3 (elt P k)))))
-	    finally (return (3dm.d::%vec2 (/ (vx C) (vz C)) (/ (vy C) (vz C))))))))
+	    finally (return (vec2 (/ (vx C) (vz C)) (/ (vy C) (vz C))))))))
 
 (defmethod evaluate1 ((self bezier-space-curve) (parameter real) &key (derivs 0))
   (declare (ignorable derivs))
@@ -3298,7 +3298,7 @@ choose center, radius, start-angle, end-angle, orientation." initargs))
   (let* ((n (the degree)))
     (declare (type fixnum n))
     (let* ((B (bernstein n parameter))
-	   (Cw (3dm.d::%vec4 0.0d0 0.0d0 0.0d0 0.0d0))
+	   (Cw (vec4 0.0d0 0.0d0 0.0d0 0.0d0))
 	   (P (the homogeneous-control-points)))
       (loop for k from 0 to n
 	    do (setq Cw (v+ (cl:the vec4 Cw) (v* (cl:the double-float (aref B k)) (cl:the vec4 (elt P k)))))
@@ -4574,8 +4574,8 @@ choose center, radius, start-angle, end-angle, orientation." initargs))
 	   (intersection-ray/planar-rational-cubic-bezier-2 start end bezier))
 	  (t (error "not implemented for degree: ~S" degree)))))
 
-(defmethod number-of-intersections-planar-ray/entity ((start 3dm.d::vec2)
-						      (end 3dm.d::vec2)
+(3dm.def::defkindmethod number-of-intersections-planar-ray/entity ((start :vec2)
+						      (end :vec2)
 						      (bezier bezier-plane-curve))
   (length (intersection-ray/planar-rational-bezier-1 start end bezier)))
   
